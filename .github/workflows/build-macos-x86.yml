@@ -36,9 +36,11 @@ jobs:
         working-directory: desktop
         run: pnpm build
 
-      - name: Package macOS app
+      - name: Package macOS app without publishing
         working-directory: desktop
-        run: pnpm package
+        run: |
+          pnpm exec electron-builder --config electron-builder.yml --publish never
+          node scripts/normalize-artifact-names.mjs
 
       - name: Upload macOS packages
         uses: actions/upload-artifact@v4
