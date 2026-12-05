@@ -24,18 +24,17 @@ jobs:
         with:
           version: 11.8.0
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
+        working-directory: frontend
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Build frontend
+        working-directory: frontend
         run: pnpm run build
 
-      - name: Upload build files
+      - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:
-          name: OpenFic-macOS-x86
-          path: |
-            dist/**
-            release/**
-            out/**
+          name: OpenFic-frontend-macos-x86
+          path: frontend/dist/**
           if-no-files-found: error
