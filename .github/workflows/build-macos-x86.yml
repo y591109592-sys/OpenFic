@@ -1,0 +1,26 @@
+name: Build macOS x64 Desktop
+on:
+  workflow_dispatch: # 允许手动触发
+
+jobs:
+  build-mac-x64:
+    runs-on: macos-13 # 使用 Intel 架构的 macOS 运行器
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # 根据项目要求调整
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0 # 项目强制要求的版本[citation:21]
+      - name: Install dependencies
+        run: pnpm install
+      - name: Build desktop app for macOS x64
+        run: pnpm run dist -- --mac --x64 # 或使用项目实际的打包脚本
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openfic-macos-x64
+          path: dist-electron/ # 产物通常在此目录[citation:21]
