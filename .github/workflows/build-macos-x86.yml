@@ -1,26 +1,42 @@
-name: Build macOS x64 Desktop
+name: Build macOS x86
+
 on:
-  workflow_dispatch: # 允许手动触发
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build-mac-x64:
+  build-macos-x86:
     runs-on: macos-15-intel
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
         with:
-          node-version: '20' # 根据项目要求调整
-      - name: Install pnpm
+          node-version: '22.13'
+          cache: pnpm
+
+      - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 11.8.0 # 项目强制要求的版本[citation:21]
+          version: 11.8.0
+
       - name: Install dependencies
-        run: pnpm install
-      - name: Build desktop app for macOS x64
-        run: pnpm run dist -- --mac --x64 # 或使用项目实际的打包脚本
-      - name: Upload artifact
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Upload build files
         uses: actions/upload-artifact@v4
         with:
-          name: openfic-macos-x64
-          path: dist-electron/ # 产物通常在此目录[citation:21]
+          name: OpenFic-macOS-x86
+          path: |
+            dist/**
+            release/**
+            out/**
+          if-no-files-found: error
